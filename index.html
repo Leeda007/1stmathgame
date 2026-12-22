@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>덧셈 뺄셈 땅따먹기</title>
+<meta name="description" content="초등 1학년용 덧셈 뺄셈 땅따먹기 게임. 토끼와 곰 두 사람이 한 기기에서 번갈아 알까기처럼 알을 튕기고, 알이 멈춘 칸의 문제를 맞혀 땅을 차지한다. 받아올림 없는 덧셈과 받아내림 없는 뺄셈이 나온다. 별 칸을 맞히면 한 번 더 한다. 차례에 따라 배경색이 바뀐다. 수학 보드게임, flick marble math territory game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+:root{color-scheme:light;--ink:#2c1c14;--r:#d9432f;--b:#1a66b8;--me:var(--r);--bg:#ffc4b8}
+body.p1{--me:var(--b);--bg:#b3dbfb}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:600 18px/1.4 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;transition:background .3s;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+main{max-width:1080px;margin:auto;padding:12px 16px 24px;display:grid;gap:12px}
+header{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.05;font-weight:800;margin:0}
+.plain{background:#fff;border-radius:14px;min-height:44px;padding:6px 16px}
+.play{display:grid;gap:12px}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.score div{display:flex;align-items:center;gap:8px;padding:4px 12px;border-radius:16px;background:#ffffff70}
+.score .on{background:#fff;box-shadow:0 0 0 4px var(--me)}
+.score svg{width:42px;height:42px;flex:none;padding:3px;border-radius:12px;background:var(--r)}#p1 svg{background:var(--b)}
+.score b{font-weight:800;font-size:30px;margin-left:auto;line-height:1.2;white-space:nowrap}
+#board{padding:10px;background:#3c8f45;border-radius:22px;box-shadow:0 8px 0 #286b31;width:100%;max-width:min(100%,calc(100vh - 190px));min-width:min(100%,330px);margin:0 auto 8px;align-self:start}
+#field{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;border-radius:12px}
+#cells{display:grid}
+#cells div{aspect-ratio:1;border:2.5px solid #3c8f45;border-radius:14px;background:#fffbe9;font-size:clamp(14px,3.6vw,24px);display:grid;place-items:center;white-space:nowrap}
+#cells .sel{background:#ffd93b}#cells .o0{background:var(--r)}#cells .o1{background:var(--b)}
+#cells svg{width:56%;height:56%}#cells .new svg{animation:pop .45s}
+#aim{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.ball{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #fff;box-shadow:0 4px 0 #0006,0 0 0 2px #2c1c14;pointer-events:none;display:grid;place-items:center}
+#b0{background:#ff8c7a}#b1{background:#8accff}.ball svg{width:88%;height:88%}
+.ready{animation:beat 1s infinite alternate}@keyframes beat{to{box-shadow:0 4px 0 #0006,0 0 0 7px #ffd93b}}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}}
+.panel{background:#fff;border-radius:22px;padding:14px;display:grid;gap:10px;align-content:center;box-shadow:0 8px 0 #0002}
+#msg{margin:0;text-align:center;font-size:20px;min-height:28px}
+#q,#cells,#pad{font-weight:700;font-variant-numeric:tabular-nums}
+.big,#pad .go{font-weight:800}h1{letter-spacing:-.03em}
+#q{text-align:center;font-size:clamp(36px,7vw,56px);line-height:1.15;white-space:nowrap}
+#q span{display:inline-block;min-width:1.7em;border-bottom:5px solid var(--me);min-height:1.15em;vertical-align:bottom}
+#q.how{font-size:18px;line-height:1.5;white-space:normal;min-height:60px}
+.score small{font-size:15px;display:block;white-space:nowrap}
+.bits .x{opacity:.28;outline:2px dashed #2c1c14}
+#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#pad button{min-height:50px;border-radius:14px;background:#f3ead8;font-size:26px}
+#pad button:active{transform:translateY(2px)}
+#pad .go{background:var(--me);color:#fff;font-size:22px}#pad .del{font-size:20px}
+#pad button:disabled{opacity:.4;cursor:default}
+.big{background:var(--me);color:#fff;border-radius:16px;min-height:56px;font-size:22px;padding:8px 20px;width:100%}
+#info{display:grid;gap:12px;text-align:center}
+.model{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.model>div{background:#f8f1e3;border-radius:14px;padding:10px 6px}
+.model p{margin:0}
+.bits{display:flex;justify-content:center;align-items:end;gap:14px;min-height:66px;margin:6px 0}
+.bits i{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.bits u{width:9px;height:56px;border-radius:3px;background:repeating-linear-gradient(#e08a00 0 4.6px,#fff 4.6px 5.6px)}
+.bits s{width:13px;height:13px;border-radius:4px;background:#2b8a3e}
+.miss{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.miss span{background:#f8f1e3;border-radius:10px;padding:4px 12px}
+#info .hero{width:110px;height:110px;margin:auto;padding:12px;border-radius:50%;background:var(--r)}#info .hero.h1{background:var(--b)}
+.lt,.rt{display:grid;gap:12px;align-content:center}
+.tools{display:flex;gap:8px}#cells div{position:relative}.star{position:absolute;width:34%!important;height:34%!important;right:3%;top:3%}#cells .bonus{background:#ffeeb0}#cells .bonus.sel{background:#ffd93b}
+dialog{border:0;border-radius:24px;padding:22px;width:min(92vw,420px);color:var(--ink);background:#fff}
+dialog::backdrop{background:#2c1c1499}
+dialog h2{font-weight:800;margin:0 0 8px;font-size:28px}
+.row{display:flex;gap:10px}.row .plain{background:#f3ead8;flex:none}
+@media(min-width:680px){main{padding:16px 24px 24px;gap:14px}#cells div{font-size:clamp(17px,2.9vw,32px)}.n6 #cells div{font-size:clamp(17px,2.6vw,29px)}#pad button{min-height:60px;font-size:28px}.score small{font-size:16px}.score div{font-size:20px}}
+@media(min-width:680px) and (orientation:landscape){main{max-width:1240px}.play{grid-template-columns:minmax(0,auto) minmax(300px,1fr);gap:14px 18px}.score{grid-column:1/-1}#board{width:min(60vw,calc(100vh - 190px));margin:0 0 8px}.panel{margin-bottom:8px}#q{font-size:clamp(32px,4.8vw,56px)}#q.how{font-size:19px}#cells div{font-size:clamp(15px,2.4vw,30px)}.n6 #cells div{font-size:clamp(14px,2vw,26px)}.lt{display:contents}.big{order:3}}
+@media(min-width:680px) and (orientation:portrait){#info .hero{width:76px;height:76px;padding:8px}.lt{gap:8px}#board{max-width:min(100%,calc(100vh - 460px))}.panel{min-height:236px}#pad{grid-template-columns:repeat(6,1fr)}#pad [data-k="0"]{order:1}#pad .del{order:2}#pad .go{order:3}#info{grid-template-columns:1fr 1fr;align-items:center;gap:20px}}
+@media(max-width:679px){.lt{display:contents}.big{order:3}}
+@media(max-width:480px){.score svg{width:30px;height:30px}.score b{font-size:22px}.score small{font-size:13px}.score div{padding:4px 8px;gap:6px}h1{font-size:23px}.tools .plain{padding:6px 10px;font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="flag" viewBox="0 0 100 100"><rect x="24" y="10" width="9" height="82" rx="4" fill="#fff"/><path d="M33 14c18-9 30 9 52 0v38c-22 9-34-9-52 0z" fill="#ffd93b"/></symbol>
+<symbol id="star" viewBox="0 0 100 100"><path d="M50 9l12 26 28 4-20 20 5 29-25-14-25 14 5-29-20-20 28-4z" fill="#ffb400" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/></symbol>
+<symbol id="s0" viewBox="0 0 100 100"><path d="M34 48C20 22 24 3 34 4s16 20 14 42zM66 48C80 22 76 3 66 4S50 24 52 46z" fill="#fff"/><path d="M36 40c-7-14-6-27-2-27s8 13 7 27zM64 40c7-14 6-27 2-27s-8 13-7 27z" fill="#ffb3b8"/><ellipse cx="50" cy="65" rx="33" ry="30" fill="#fff"/><path d="M22 80c14 12 42 12 56 0-6 10-16 15-28 15s-22-5-28-15z" fill="#e8dcd8"/><circle cx="38" cy="61" r="4.5" fill="#2c1c14"/><circle cx="62" cy="61" r="4.5" fill="#2c1c14"/><ellipse cx="28" cy="72" rx="6" ry="4" fill="#ffb3b8"/><ellipse cx="72" cy="72" rx="6" ry="4" fill="#ffb3b8"/><path d="M46 69h8l-4 5z" fill="#d9432f"/><path d="M43 78q4 4 7-2 3 6 7 2" fill="none" stroke="#2c1c14" stroke-width="2.5" stroke-linecap="round"/></symbol>
+<symbol id="s1" viewBox="0 0 100 100"><circle cx="23" cy="27" r="16" fill="#9a5b2c"/><circle cx="77" cy="27" r="16" fill="#9a5b2c"/><circle cx="23" cy="28" r="8" fill="#e9b98a"/><circle cx="77" cy="28" r="8" fill="#e9b98a"/><ellipse cx="50" cy="55" rx="39" ry="37" fill="#b06f3a"/><path d="M15 71c18 16 52 16 70 0-6 13-19 21-35 21s-29-8-35-21z" fill="#935526"/><ellipse cx="50" cy="69" rx="19" ry="15" fill="#f5d6b3"/><circle cx="34" cy="49" r="4.8" fill="#2c1c14"/><circle cx="66" cy="49" r="4.8" fill="#2c1c14"/><ellipse cx="50" cy="62" rx="7" ry="5" fill="#2c1c14"/><path d="M42 73q5 5 8-2 3 7 8 2" fill="none" stroke="#2c1c14" stroke-width="2.5" stroke-linecap="round"/></symbol>
+</svg>
+<main>
+<header><h1>덧셈 뺄셈 땅따먹기</h1><div class="tools"><button class="plain" id="snd" aria-pressed="true">소리 켜짐</button><button class="plain" id="set">새 게임</button></div></header>
+<div class="play">
+<div class="score"><div id="p0"><svg aria-hidden="true"><use href="#s0"/></svg><span>토끼<small></small></span><b></b></div><div id="p1"><svg aria-hidden="true"><use href="#s1"/></svg><span>곰<small></small></span><b></b></div></div>
+<div id="board"><div id="field" tabindex="0" role="application" aria-label="땅. 왼쪽 오른쪽 화살표로 방향, 위아래 화살표로 힘을 정하고 스페이스로 튕겨요"><div id="cells"></div><svg id="aim" aria-hidden="true"></svg><div id="b0"><svg aria-hidden="true"><use href="#s0"/></svg></div><div id="b1"><svg aria-hidden="true"><use href="#s1"/></svg></div></div></div>
+<section class="panel"><p id="msg" aria-live="polite"></p><div id="solve"><div id="q"></div><div id="pad" style="margin-top:10px"></div></div><div id="info" hidden></div></section>
+</div></main>
+<dialog id="dlg"><h2>새로 시작할까요?</h2><p style="margin:0 0 18px">지금 하던 게임은 사라져요.</p><div class="row"><button class="plain" id="cancel">계속하기</button><button class="big" id="start">새로 시작</button></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),NAME=['토끼','곰'],KEY='addition-land-v2',R=.3,TURNS={4:8,5:12,6:16};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+// 문제 [가, 나, 부호]. 덧셈은 자리별 합이 9 이하, 뺄셈은 자리별로 뺄 수 있는 것만 만든다
+const make=(t,op)=>{
+  if(op>0){
+    const o=rnd(1,8),o2=rnd(1,9-o),d=rnd(1,8),d2=rnd(1,9-d);
+    return t===0?[rnd(1,9)*10+o,o2,1]:t===1?[d*10,d2*10,1]:[d*10+o,d2*10+o2,1];
+  }
+  const o=rnd(1,9),o2=rnd(1,o),d=rnd(2,9),d2=rnd(1,d-1);
+  return t===0?[rnd(1,9)*10+o,o2,-1]:t===1?[d*10,d2*10,-1]:[d*10+o,d2*10+o2,-1];
+};
+// 효과음: 소리 파일 없이 브라우저에서 바로 만든다
+let ac,mute=false,hitAt=0;try{mute=localStorage.getItem('addition-land-mute')==='1'}catch{}
+const tone=(f,at=0,len=.12,type='sine',g=.2,to=f)=>{
+  if(mute)return;
+  try{
+    ac??=new AudioContext();if(ac.state==='suspended')ac.resume();
+    const t=ac.currentTime+at,o=ac.createOscillator(),v=ac.createGain();
+    o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
+    v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+len);
+    o.connect(v).connect(ac.destination);o.start(t);o.stop(t+len);
+  }catch{}
+};
+const tune=(a,gap=.1,len=.2)=>a.forEach((f,i)=>tone(f,i*gap,len,'triangle'));
+const SND={tap:()=>tone(620,0,.05,'sine',.1),flick:()=>tone(260,0,.14,'triangle',.3,720),wall:()=>tone(190,0,.07,'triangle',.22,120),
+  knock:()=>{tone(1250,0,.06,'triangle',.3,800);tone(500,0,.08,'sine',.2,300)},owned:()=>tone(300,0,.18,'sine',.2,210),
+  good:()=>tune([523,659,784]),bonus:()=>tune([659,784,988,1319],.09,.25),wrong:()=>tune([392,330],.16,.25),end:()=>tune([523,523,659,784,659,1047],.14,.3)};
+const play=k=>{const n=performance.now();if(k==='wall'||k==='knock'){if(n-hitAt<50)return;hitAt=n}SND[k]()};
+const BONUS={4:2,5:3,6:4};
+const val=([a,b,s])=>a+s*b,sign=p=>p[2]>0?'+':'−';
+let S,aim=null,down=null,kb={a:0,d:1.5};
+const problem=()=>{let p;for(let k=0;k<80;k++){p=make(S.types[rnd(0,S.types.length-1)],S.ops[rnd(0,S.ops.length-1)]);if(!S.cells.some(c=>c.p&&c.p+''===p+''))break}return p};
+const count=w=>S.cells.filter(c=>c.o===w).length;
+const at=b=>Math.floor(b.y)*S.n+Math.floor(b.x);
+const fresh=(n,types,ops,first=0)=>{
+  S={n,types,ops,first,turn:first,sel:-1,input:'',phase:'aim',tries:0,left:[TURNS[n],TURNS[n]],miss:[],last:-1,
+    balls:[{x:.5,y:n-.5},{x:n-.5,y:.5}],cells:Array.from({length:n*n},()=>({o:-1,p:null})),msg:''};
+  S.cells.forEach(c=>c.p=problem());
+  S.cells[n*n-n].o=0;S.cells[n-1].o=1;
+  for(let k=0;k<BONUS[n];){const c=S.cells[rnd(0,n*n-1)];if(c.o<0&&!c.star){c.star=true;k++}}
+  S.msg=`${NAME[first]} 차례! 알을 튕겨요`;draw();
+};
+// 문제는 늘 덧셈·뺄셈과 세 가지 수 크기를 섞어 무작위로 낸다
+const SIZE=5,again=()=>fresh(SIZE,[0,1,2],[1,-1],S?1-S.first:0);
+const pass=lead=>{
+  S.sel=-1;S.input='';S.tries=0;S.left[S.turn]--;
+  if(S.cells.every(c=>c.o>=0)||!(S.left[0]+S.left[1])){S.phase='end';S.msg='게임 끝!';play('end');return}
+  S.phase='aim';S.turn=1-S.turn;S.msg=`${lead}${NAME[S.turn]} 차례예요`;
+};
+const submit=()=>{
+  if(S.phase!=='solve'||!S.input)return;
+  const c=S.cells[S.sel],p=c.p;
+  if(+S.input===val(p)){
+    c.o=S.turn;S.last=S.sel;
+    // 보너스 칸: 남은 차례를 쓰지 않고 같은 사람이 한 번 더
+    if(c.star&&S.cells.some(x=>x.o<0)){S.phase='aim';S.sel=-1;S.input='';S.tries=0;S.msg=`보너스! ${NAME[S.turn]} 한 번 더 튕겨요`;play('bonus')}
+    else{play('good');pass('정답! ')}
+  }
+  else{play('wrong');S.phase='wrong';S.wrong=p;S.miss.push(p);S.msg='아쉬워요! 같이 살펴봐요';c.p=problem();S.sel=-1;S.input='';S.last=-1}
+  draw();
+};
+const key=k=>{
+  if(S.phase!=='solve')return;
+  if(k==='ok')return submit();
+  play('tap');
+  if(k==='del')S.input=S.input.slice(0,-1);
+  else if(S.input.length<2&&!(k==='0'&&!S.input))S.input+=k;
+  draw();
+};
+// 알 튕기기: 길이 단위는 칸, 마찰로 일정하게 느려지고 벽과 상대 알에 부딪혀 튄다
+const FR=8,H=1/240;
+const place=()=>S.balls.forEach((b,w)=>{const e=$('b'+w);e.style.left=b.x/S.n*100+'%';e.style.top=b.y/S.n*100+'%';e.style.width=2*R/S.n*100+'%'});
+const step=v=>{
+  let moving=false;
+  S.balls.forEach((b,i)=>{
+    const s=Math.hypot(v[i].x,v[i].y);if(!s)return;
+    const k=Math.max(0,s-FR*H)/s;v[i].x*=k;v[i].y*=k;if(k)moving=true;
+    b.x+=v[i].x*H;b.y+=v[i].y*H;
+    for(const c of['x','y']){
+      if(b[c]<R){b[c]=R;if(v[i][c]<-1)play('wall');v[i][c]=Math.abs(v[i][c])*.8}
+      if(b[c]>S.n-R){b[c]=S.n-R;if(v[i][c]>1)play('wall');v[i][c]=-Math.abs(v[i][c])*.8}
+    }
+  });
+  const[p,q]=S.balls,dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||.001;
+  if(d<2*R){
+    const nx=dx/d,ny=dy/d,rel=(v[0].x-v[1].x)*nx+(v[0].y-v[1].y)*ny,o=(2*R-d)/2+.0005;
+    p.x-=nx*o;p.y-=ny*o;q.x+=nx*o;q.y+=ny*o;
+    if(rel>0){play('knock');const j=rel*.95;v[0].x-=j*nx;v[0].y-=j*ny;v[1].x+=j*nx;v[1].y+=j*ny;moving=true}
+    for(const b of S.balls)for(const c of['x','y'])b[c]=Math.min(S.n-R,Math.max(R,b[c]));
+  }
+  return moving;
+};
+const landed=()=>{
+  const i=at(S.balls[S.turn]);
+  if(S.cells[i].o<0){S.phase='solve';S.sel=i;S.msg='맞히면 내 땅!'}
+  else if(!S.tries){play('owned');S.tries=1;S.phase='aim';S.msg='주인 있는 땅이에요. 한 번 더 튕겨요!'}
+  else{play('owned');pass('또 주인 있는 땅! ')}
+  draw();
+};
+const shoot=(a,d)=>{
+  const s=Math.sqrt(2*FR*d/3*S.n*1.3),v=[{x:0,y:0},{x:0,y:0}],game=S;
+  v[S.turn]={x:Math.cos(a)*s,y:Math.sin(a)*s};
+  play('flick');S.phase='roll';S.last=-1;S.msg='데굴데굴…';aim=null;draw();
+  let t0,acc=0;
+  const tick=t=>{
+    if(S!==game)return;
+    acc+=Math.min(.05,(t-(t0??t))/1000);t0=t;
+    let go=true;while(acc>=H&&go){go=step(v);acc-=H}
+    place();go?requestAnimationFrame(tick):landed();
+  };
+  requestAnimationFrame(tick);
+};
+const arrow=()=>{
+  const g=$('aim');g.setAttribute('viewBox',`0 0 ${S.n} ${S.n}`);
+  if(!aim){g.innerHTML='';return}
+  const b=S.balls[S.turn],c=Math.cos(aim.a),s=Math.sin(aim.a),L=R+.25+aim.d*.6,x=b.x+c*L,y=b.y+s*L,P=(u,v)=>`${x+c*u-s*v},${y+s*u+c*v}`;
+  const line=(w,k)=>`<line x1="${b.x+c*R}" y1="${b.y+s*R}" x2="${x}" y2="${y}" stroke="${k}" stroke-width="${w}"/>`;
+  g.innerHTML=`<g stroke-linejoin="round">${line(.26,'#fff')}<polygon points="${P(.36,0)} ${P(-.05,.3)} ${P(-.05,-.3)}" fill="#fff" stroke="#fff" stroke-width=".12"/>${line(.14,'#2c1c14')}<polygon points="${P(.36,0)} ${P(-.05,.3)} ${P(-.05,-.3)}" fill="#2c1c14"/></g>`;
+};
+const pos=e=>{const r=$('field').getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*S.n,y:(e.clientY-r.top)/r.height*S.n}};
+$('field').onpointerdown=e=>{if(S.phase!=='aim'||down)return;down={...pos(e),id:e.pointerId};try{$('field').setPointerCapture(e.pointerId)}catch{}};
+$('field').onpointermove=e=>{
+  if(!down||e.pointerId!==down.id)return;
+  const p=pos(e),dx=p.x-down.x,dy=p.y-down.y,d=Math.hypot(dx,dy);
+  aim=d>.25?{a:Math.atan2(dy,dx),d:Math.min(3,d)}:null;arrow();
+};
+$('field').onpointerup=e=>{
+  if(!down||e.pointerId!==down.id)return;
+  const p=down;down=null;
+  if(S.phase!=='aim')return;
+  if(aim)return shoot(aim.a,aim.d);
+  // 내 땅을 톡 누르면 알을 그 칸으로 옮긴다
+  const x=Math.floor(p.x),y=Math.floor(p.y),o=S.balls[1-S.turn];
+  if(S.cells[y*S.n+x]?.o===S.turn&&Math.hypot(o.x-x-.5,o.y-y-.5)>2*R){S.balls[S.turn]={x:x+.5,y:y+.5};draw()}
+};
+$('field').onpointercancel=()=>{down=aim=null;arrow()};
+$('field').onkeydown=e=>{
+  if(S.phase!=='aim')return;
+  const k=e.key;
+  if(k==='ArrowLeft')kb.a-=.1;else if(k==='ArrowRight')kb.a+=.1;
+  else if(k==='ArrowUp')kb.d=Math.min(3,kb.d+.2);else if(k==='ArrowDown')kb.d=Math.max(.3,kb.d-.2);
+  else if(k===' '||k==='Enter'){e.preventDefault();return shoot(kb.a,kb.d)}else return;
+  e.preventDefault();aim={...kb};arrow();
+};
+const bits=(tag,n,off=0)=>`<i>${Array.from({length:n},(_,i)=>`<${tag}${i>=n-off?' class="x"':''}></${tag}>`).join('')}</i>`;
+const model=p=>{
+  const[a,b,s]=p,A=Math.floor(a/10),B=Math.floor(b/10),x=a%10,y=b%10,g=sign(p);
+  const pic=(t,m,n)=>s>0?bits(t,m)+bits(t,n):bits(t,m,n);
+  return `<div class="lt"><div style="font-size:40px;font-weight:800;line-height:1.2">${a} ${g} ${b} = ${val(p)}</div><button class="big" id="next">다음 차례로</button></div><div class="model"><div><p>10개씩 묶음</p><div class="bits">${pic('u',A,B)}</div><p>${A} ${g} ${B} = ${A+s*B}</p></div><div><p>낱개</p><div class="bits">${pic('s',x,y)}</div><p>${x} ${g} ${y} = ${x+s*y}</p></div></div>`;
+};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const draw=()=>{
+  document.body.className=`p${S.turn} n${S.n}`;
+  [0,1].forEach(w=>{const e=$('p'+w);e.className=S.turn===w&&S.phase!=='end'?'on':'';e.querySelector('b').textContent=count(w)+'칸';e.querySelector('small').textContent=`남은 차례 ${S.left[w]}`;$('b'+w).className='ball'+(S.turn===w&&S.phase==='aim'?' ready':'')});
+  $('cells').style.gridTemplateColumns=`repeat(${S.n},minmax(0,1fr))`;
+  $('cells').innerHTML=S.cells.map((c,i)=>c.o>=0
+    ?`<div class="o${c.o}${i===S.last?' new':''}"><svg role="img" aria-label="${NAME[c.o]} 땅"><use href="#flag"/></svg></div>`
+    :`<div class="${c.star?'bonus ':''}${i===S.sel?'sel':''}">${c.p[0]}${sign(c.p)}${c.p[1]}${c.star?'<svg class="star" role="img" aria-label="보너스 칸"><use href="#star"/></svg>':''}</div>`).join('');
+  place();arrow();
+  $('msg').textContent=S.msg;
+  const pad=S.phase!=='wrong'&&S.phase!=='end';$('solve').hidden=!pad;$('info').hidden=pad;
+  if(pad){
+    $('info').innerHTML='';
+    const c=S.phase==='solve'?S.cells[S.sel]:null;
+    $('q').className=c?'':'how';
+    $('q').innerHTML=c?`${c.p[0]} ${sign(c.p)} ${c.p[1]} = <span>${S.input}</span>`:'알을 누른 채 밀었다가 놓아요.<br>별이 있는 칸을 맞히면 한 번 더!';
+    $('pad').querySelectorAll('button').forEach(b=>b.disabled=!c||(b.dataset.k==='ok'&&!S.input));
+  }else if(S.phase==='wrong')$('info').innerHTML=model(S.wrong);
+  else{
+    const a=count(0),b=count(1),w=a>b?0:1,seen=[...new Map(S.miss.map(m=>[m+'',m])).values()];
+    $('info').innerHTML='<div class="lt">'+(a===b?'<div style="font-size:34px">비겼어요!</div>':`<svg class="hero h${w}" aria-hidden="true"><use href="#s${w}"/></svg><div style="font-size:34px;line-height:1.2">${NAME[w]} 승리!</div>`)
+    +'<button class="big" id="again">한 판 더</button></div><div class="rt">'+(seen.length?`<div>다시 볼 문제</div><div class="miss">${seen.map(p=>`<span>${p[0]}${sign(p)}${p[1]}=${val(p)}</span>`).join('')}</div>`:'<div>틀린 문제가 없어요!</div>')+'</div>';
+  }
+  save();
+};
+$('pad').innerHTML=[1,2,3,4,5,6,7,8,9,'del',0,'ok'].map(k=>`<button data-k="${k}" class="${k==='ok'?'go':k==='del'?'del':''}">${k==='ok'?'확인':k==='del'?'지우기':k}</button>`).join('');
+$('pad').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k)key(k)};
+$('info').onclick=e=>{
+  if(e.target.id==='next'){pass('');draw()}
+  if(e.target.id==='again')again();
+};
+addEventListener('keydown',e=>{
+  if($('dlg').open)return;
+  if(/^\d$/.test(e.key))key(e.key);
+  else if(e.key==='Backspace')key('del');
+  else if(e.key==='Enter'&&S.phase==='solve'&&S.input){e.preventDefault();key('ok')}
+});
+$('set').onclick=()=>S.phase==='end'?again():$('dlg').showModal();
+const sound=()=>{$('snd').textContent=mute?'소리 꺼짐':'소리 켜짐';$('snd').setAttribute('aria-pressed',!mute)};sound();
+$('snd').onclick=()=>{mute=!mute;try{localStorage.setItem('addition-land-mute',mute?'1':'0')}catch{}sound();SND.tap()};
+$('cancel').onclick=()=>$('dlg').close();
+$('start').onclick=()=>{$('dlg').close();again()};
+const boot=d=>{
+  let s=d?.balls?d:null;
+  try{s??=JSON.parse(localStorage.getItem(KEY));}catch{}
+  if(s?.balls&&s.cells?.length===s.n**2){S=s;S.last=-1;S.types=[0,1,2];S.ops=[1,-1];if(S.phase==='roll'){S.phase='aim';S.msg=`${NAME[S.turn]} 차례예요`}draw()}
+  else again();
+};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
