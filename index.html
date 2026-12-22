@@ -122,7 +122,7 @@ const problem=()=>{let p;for(let k=0;k<80;k++){p=make(S.types[rnd(0,S.types.leng
 const count=w=>S.cells.filter(c=>c.o===w).length;
 const at=b=>Math.floor(b.y)*S.n+Math.floor(b.x);
 const fresh=(n,types,ops,first=0)=>{
-  S={n,types,ops,first,turn:first,sel:-1,input:'',phase:'aim',tries:0,left:[TURNS[n],TURNS[n]],miss:[],last:-1,
+  S={n,types,ops,first,turn:first,sel:-1,input:'',phase:'aim',left:[TURNS[n],TURNS[n]],miss:[],last:-1,
     balls:[{x:.5,y:n-.5},{x:n-.5,y:.5}],cells:Array.from({length:n*n},()=>({o:-1,p:null})),msg:''};
   S.cells.forEach(c=>c.p=problem());
   S.cells[n*n-n].o=0;S.cells[n-1].o=1;
@@ -132,7 +132,7 @@ const fresh=(n,types,ops,first=0)=>{
 // 문제는 늘 덧셈·뺄셈과 세 가지 수 크기를 섞어 무작위로 낸다
 const SIZE=5,again=()=>fresh(SIZE,[0,1,2],[1,-1],S?1-S.first:0);
 const pass=lead=>{
-  S.sel=-1;S.input='';S.tries=0;S.left[S.turn]--;
+  S.sel=-1;S.input='';S.left[S.turn]--;
   if(S.cells.every(c=>c.o>=0)||!(S.left[0]+S.left[1])){S.phase='end';S.msg='게임 끝!';play('end');return}
   S.phase='aim';S.turn=1-S.turn;S.msg=`${lead}${NAME[S.turn]} 차례예요`;
 };
@@ -142,7 +142,7 @@ const submit=()=>{
   if(+S.input===val(p)){
     c.o=S.turn;S.last=S.sel;
     // 보너스 칸: 남은 차례를 쓰지 않고 같은 사람이 한 번 더
-    if(c.star&&S.cells.some(x=>x.o<0)){S.phase='aim';S.sel=-1;S.input='';S.tries=0;S.msg=`보너스! ${NAME[S.turn]} 한 번 더 튕겨요`;play('bonus')}
+    if(c.star&&S.cells.some(x=>x.o<0)){S.phase='aim';S.sel=-1;S.input='';S.msg=`보너스! ${NAME[S.turn]} 한 번 더 튕겨요`;play('bonus')}
     else{play('good');pass('정답! ')}
   }
   else{play('wrong');S.phase='wrong';S.wrong=p;S.miss.push(p);S.msg='아쉬워요! 같이 살펴봐요';c.p=problem();S.sel=-1;S.input='';S.last=-1}
@@ -182,8 +182,8 @@ const step=v=>{
 const landed=()=>{
   const i=at(S.balls[S.turn]);
   if(S.cells[i].o<0){S.phase='solve';S.sel=i;S.msg='맞히면 내 땅!'}
-  else if(!S.tries){play('owned');S.tries=1;S.phase='aim';S.msg='주인 있는 땅이에요. 한 번 더 튕겨요!'}
-  else{play('owned');pass('또 주인 있는 땅! ')}
+  // 주인 있는 땅(내 땅 포함)에 멈추면 바로 차례가 넘어간다
+  else{play('owned');pass('주인 있는 땅! ')}
   draw();
 };
 const shoot=(a,d)=>{
