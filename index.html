@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>덧셈 뺄셈 땅따먹기</title>
-<meta name="description" content="초등 1학년용 덧셈 뺄셈 땅따먹기 게임. 토끼와 곰 두 사람이 한 기기에서 번갈아 알까기처럼 알을 튕기고, 알이 멈춘 칸의 문제를 맞혀 땅을 차지한다. 받아올림 없는 덧셈과 받아내림 없는 뺄셈이 나온다. 별 칸을 맞히면 한 번 더 한다. 꽃동산 배경에서 놀고, 차례가 된 캐릭터가 크게 나온다. 수학 보드게임, flick marble math territory game.">
+<meta name="description" content="초등 1학년용 덧셈 뺄셈 땅따먹기 게임. 토끼와 곰 두 사람이 한 기기에서 번갈아 알까기처럼 알을 튕기고, 알이 멈춘 칸의 문제를 맞혀 땅을 차지한다. 받아올림 없는 덧셈과 받아내림 없는 뺄셈이 나온다. 별 칸을 맞히면 한 번 더 한다. 시작 화면을 지나 꽃동산에서 놀고, 차례가 된 캐릭터가 크게 나온다. 수학 보드게임, flick marble math territory game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -30,10 +30,11 @@ h1{font-size:clamp(26px,5vw,38px);line-height:1.05;font-weight:800;margin:0;-web
 .score b{font-weight:800;font-size:30px;margin-left:auto;line-height:1.2;white-space:nowrap}
 #board{position:relative;padding:12px;background:var(--me);border-radius:24px;box-shadow:0 0 0 4px #fff,0 10px 20px #0004;transition:background .25s;width:100%;max-width:min(100%,calc(100vh - 216px));min-width:min(100%,330px);margin:0 auto 8px;align-self:start}
 #field{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;border-radius:14px;background:#fff}
-#cells{display:grid}
+#cells{display:grid;isolation:isolate}
 #cells div{aspect-ratio:1;border:2.5px solid #fff;border-radius:14px;background:#fdf3d0;font-size:clamp(14px,3.6vw,24px);display:grid;place-items:center;white-space:nowrap}
-#cells .sel{background:#ffd93b}#cells .o0{background:var(--r)}#cells .o1{background:var(--b)}
-#cells svg{width:56%;height:56%}#cells .new svg{animation:pop .45s}
+#cells .sel{background:#ffd93b}#cells .o0{background:#ffc9d5;box-shadow:inset 0 0 0 3px var(--r)}#cells .o1{background:#bfe5fd;box-shadow:inset 0 0 0 3px var(--b)}#cells .flag{width:78%;height:78%;object-fit:contain}
+#cells svg{width:56%;height:56%}#cells .new{z-index:1}#cells .new .flag{animation:boing 1s;transform-origin:35% 100%}@keyframes boing{0%{transform:scale(0)}22%{transform:translateY(-34%) scale(1.15,1.5)}38%{transform:scale(1.4,.65)}54%{transform:translateY(-18%) scale(.9,1.22)}68%{transform:scale(1.18,.86)}82%{transform:translateY(-6%) scale(.97,1.06)}}
+#cells .bad{background:#ffb9a8;z-index:1}#cells .bad,.ball.bad{animation:shake .55s}@keyframes shake{15%,55%{translate:-7px 0}35%,75%{translate:7px 0}90%{translate:-3px 0}}
 #aim{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .ball{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #fff;box-shadow:0 4px 0 #0006,0 0 0 2px #2c1c14;pointer-events:none;display:grid;place-items:center}
 #b0{background:#ff9db1}#b1{background:#9fdcff}.ball img{width:94%;height:94%}
@@ -42,7 +43,6 @@ h1{font-size:clamp(26px,5vw,38px);line-height:1.05;font-weight:800;margin:0;-web
 #turn img{height:clamp(90px,15vw,150px)}#turn b{display:block;font-weight:800;font-size:clamp(30px,5.4vw,54px);line-height:1.15}#turn small{font-size:clamp(16px,2.2vw,22px)}
 #turn.show{animation:turn 1.5s}
 @keyframes turn{0%{opacity:0;visibility:visible;transform:scale(.6)}14%{opacity:1;transform:scale(1.07)}22%,82%{opacity:1;transform:none}100%{opacity:0;visibility:visible;transform:scale(.95)}}
-@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}}
 .panel{background:#fff;border-radius:22px;padding:14px;display:grid;gap:10px;align-content:center;box-shadow:0 8px 0 #0002}
 #msg{margin:0;text-align:center;font-size:21px;font-weight:800;background:var(--me);color:#fff;border-radius:14px;padding:8px 10px}
 #q,#cells,#pad{font-weight:700;font-variant-numeric:tabular-nums}
@@ -67,7 +67,26 @@ h1{font-size:clamp(26px,5vw,38px);line-height:1.05;font-weight:800;margin:0;-web
 .bits u{width:9px;height:56px;border-radius:3px;background:repeating-linear-gradient(#e08a00 0 4.6px,#fff 4.6px 5.6px)}
 .bits s{width:13px;height:13px;border-radius:4px;background:#2b8a3e}
 .miss{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.miss span{background:#f8f1e3;border-radius:10px;padding:4px 12px}
-#info .hero{width:170px;height:170px;margin:auto;object-fit:contain}
+.result{font-size:30px;font-weight:800;line-height:1.3}
+#win{position:absolute;inset:0;border-radius:24px;overflow:hidden;display:grid;place-content:center;justify-items:center;background:#fffffff0;text-align:center;cursor:pointer}
+#win{animation:appear .25s .7s both}@keyframes appear{0%{opacity:0}}
+#win .who{--h:min(44vh,38vw,350px);position:relative;display:flex;justify-content:center;align-items:end;margin-top:20px}#win .who img{height:var(--h)}
+#win .one img{transform-origin:50% 100%;animation:leap 1s infinite}@keyframes leap{0%,100%{transform:scale(1.08,.9)}18%{transform:scale(.95,1.07)}48%{transform:translateY(-13%) rotate(4deg)}78%{transform:none}}
+#win .two{--h:min(30vh,24vw,250px)}#win .two img:nth-child(1){margin-bottom:calc(var(--h)*.1);animation:fiveL 1.5s infinite}#win .two img:nth-child(2){margin-left:calc(var(--h)*-.165);animation:fiveR 1.5s infinite}
+@keyframes fiveL{0%,100%{transform:translateX(-14%) rotate(-7deg)}34%,46%{transform:none}40%{transform:translateX(2%)}}@keyframes fiveR{0%,100%{transform:translateX(12%) rotate(7deg)}34%,46%{transform:none}40%{transform:translateX(-2%)}}
+#win .clap{position:absolute;left:46%;top:24%;translate:-50% -50%;font-size:calc(var(--h)*.17);font-weight:800;color:#e07a00;-webkit-text-stroke:8px #fff;paint-order:stroke fill;animation:clap 1.5s infinite}@keyframes clap{0%,32%{transform:scale(0)}42%{transform:scale(1.3) rotate(-8deg)}58%{transform:none;opacity:1}72%,100%{transform:scale(1.1);opacity:0}}
+#win b{font-size:clamp(38px,6.6vw,68px);font-weight:800;line-height:1.15;color:var(--me);margin-top:8px}#win small{font-size:16px}
+#win i{position:absolute;width:12px;height:18px;border-radius:4px}#win .rain{top:-8%;animation:fall 3s 2s linear infinite}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+#win .pop{left:50%;top:48%;opacity:0;animation:burst 1.7s .8s cubic-bezier(.1,.75,.4,1)}@keyframes burst{0%{opacity:1;transform:scale(.3)}60%{opacity:1;transform:translate(var(--x),var(--y)) rotate(400deg)}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 90px)) rotate(700deg)}}
+@media(max-width:679px){#win .who{--h:min(34vh,58vw)}#win .two{--h:40vw}}
+/* 시작 화면 */
+#start-screen{position:fixed;inset:0;z-index:5;background:#cdf08f url(img/start.webp) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+#start-screen h2{margin:0;font-size:clamp(40px,6.4vw,82px);line-height:1.12;font-weight:800;letter-spacing:-.04em;-webkit-text-stroke:14px #fff;paint-order:stroke fill;filter:drop-shadow(0 6px 0 #0002)}
+#start-screen p{margin:0;background:#ffffffe6;border-radius:18px;padding:10px 20px;font-size:clamp(17px,1.9vw,22px)}
+#start-screen .big{width:auto;min-width:240px;min-height:76px;border-radius:99px;font-size:32px;background:var(--r);box-shadow:0 7px 0 #a8233f,0 0 0 5px #fff;order:0}#start-screen .big:active{transform:translateY(4px)}
+#start-screen .plain{box-shadow:0 3px 0 #0002;font-size:20px;min-height:52px;padding:6px 24px}
+.pair{display:none}
+@media(max-aspect-ratio:13/10){#start-screen{background-image:url(img/bg.webp)}.pair{display:flex;justify-content:center;gap:5vw}.pair img{height:min(34vh,46vw);max-width:44vw;object-fit:contain}#start-screen h2{font-size:clamp(44px,11vw,92px)}}
 .lt,.rt{display:grid;gap:12px;align-content:center}
 .tools{display:flex;gap:8px}#cells div{position:relative}.star{position:absolute;width:34%!important;height:34%!important;right:3%;top:3%}#cells .bonus{background:#ffe07a}#cells .bonus.sel{background:#ffd93b}
 dialog{border:0;border-radius:24px;padding:22px;width:min(92vw,420px);color:var(--ink);background:#fff}
@@ -76,26 +95,26 @@ dialog h2{font-weight:800;margin:0 0 8px;font-size:28px}
 .row{display:flex;gap:10px}.row .plain{background:#f3ead8;flex:none}
 @media(min-width:680px){main{padding:16px 24px 24px;gap:14px}#cells div{font-size:clamp(17px,2.9vw,32px)}.n6 #cells div{font-size:clamp(17px,2.6vw,29px)}#pad button{min-height:60px;font-size:28px}.score small{font-size:16px}.score div{font-size:21px}}
 @media(min-width:680px) and (orientation:landscape){main{max-width:1240px}.play{grid-template-columns:minmax(0,auto) minmax(300px,1fr);gap:14px 18px}.score{grid-column:1/-1}#board{width:min(60vw,calc(100vh - 216px));margin:0 0 8px}.panel{margin-bottom:8px}#q{font-size:clamp(32px,4.8vw,56px)}#q.how{font-size:19px}#cells div{font-size:clamp(15px,2.4vw,30px)}.n6 #cells div{font-size:clamp(14px,2vw,26px)}.lt{display:contents}.big{order:3}}
-@media(min-width:680px) and (orientation:portrait){#info .hero{width:94px;height:94px}.lt{gap:8px}#board{max-width:min(100%,calc(100vh - 500px))}.panel{min-height:236px}#pad{grid-template-columns:repeat(6,1fr)}#pad [data-k="0"]{order:1}#pad .del{order:2}#pad .go{order:3}#info{grid-template-columns:1fr 1fr;align-items:center;gap:20px}}
+@media(min-width:680px) and (orientation:portrait){.lt{gap:8px}#board{max-width:min(100%,calc(100vh - 500px))}.panel{min-height:236px}#pad{grid-template-columns:repeat(6,1fr)}#pad [data-k="0"]{order:1}#pad .del{order:2}#pad .go{order:3}#info{grid-template-columns:1fr 1fr;align-items:center;gap:20px}}
 @media(max-width:679px){.lt{display:contents}.big{order:3}}
 @media(max-width:480px){.score div{height:64px;padding:4px 8px 4px 50px;gap:4px;font-size:16px}.score img{height:44px;left:6px}.score .on img{height:62px;left:2px}.score b{font-size:20px}.score small{font-size:13px}.score .on em{position:absolute;right:8px;top:-12px;font-size:13px;padding:1px 9px}h1{font-size:23px}.tools .plain{padding:6px 10px;font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#turn.show{animation:still 1.5s!important}}@keyframes still{0%,90%{opacity:1;visibility:visible}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-<symbol id="flag" viewBox="0 0 100 100"><rect x="24" y="10" width="9" height="82" rx="4" fill="#fff"/><path d="M33 14c18-9 30 9 52 0v38c-22 9-34-9-52 0z" fill="#ffd93b"/></symbol>
 <symbol id="star" viewBox="0 0 100 100"><path d="M50 9l12 26 28 4-20 20 5 29-25-14-25 14 5-29-20-20 28-4z" fill="#ffb400" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/></symbol>
 </svg>
-<main>
+<section id="start-screen"><h2>덧셈 뺄셈<br>땅따먹기</h2><div class="pair"><img src="img/rabbit.webp" alt=""><img src="img/bear.webp" alt=""></div><p>알을 튕기고 문제를 맞혀서<br>깃발을 꽂아요!</p><button class="big" id="go">시작하기</button><button class="plain" id="renew" hidden>새로 시작</button></section>
+<main inert>
 <header><h1>덧셈 뺄셈 땅따먹기</h1><div class="tools"><button class="plain" id="snd" aria-pressed="true">소리 켜짐</button><button class="plain" id="set">새 게임</button></div></header>
 <div class="play">
 <div class="score"><div id="p0"><img src="img/rabbit.webp" alt=""><span>토끼<small></small></span><em>지금 차례!</em><b></b></div><div id="p1"><img src="img/bear.webp" alt=""><span>곰<small></small></span><em>지금 차례!</em><b></b></div></div>
-<div id="board"><div id="field" tabindex="0" role="application" aria-label="땅. 왼쪽 오른쪽 화살표로 방향, 위아래 화살표로 힘을 정하고 스페이스로 튕겨요"><div id="cells"></div><svg id="aim" aria-hidden="true"></svg><div id="b0"><img src="img/rabbit-face.webp" alt="" draggable="false"></div><div id="b1"><img src="img/bear-face.webp" alt="" draggable="false"></div></div><div id="turn" aria-hidden="true"><img src="img/rabbit.webp" alt=""><span><small></small><b></b></span></div></div>
+<div id="board"><div id="field" tabindex="0" role="application" aria-label="땅. 왼쪽 오른쪽 화살표로 방향, 위아래 화살표로 힘을 정하고 스페이스로 튕겨요"><div id="cells"></div><svg id="aim" aria-hidden="true"></svg><div id="b0"><img src="img/rabbit-face.webp" alt="" draggable="false"></div><div id="b1"><img src="img/bear-face.webp" alt="" draggable="false"></div></div><div id="turn" aria-hidden="true"><img src="img/rabbit.webp" alt=""><span><small></small><b></b></span></div><div id="win" hidden></div></div>
 <section class="panel"><p id="msg" aria-live="polite"></p><div id="solve"><div id="q"></div><div id="pad" style="margin-top:10px"></div></div><div id="info" hidden></div></section>
 </div></main>
 <dialog id="dlg"><h2>새로 시작할까요?</h2><p style="margin:0 0 18px">지금 하던 게임은 사라져요.</p><div class="row"><button class="plain" id="cancel">계속하기</button><button class="big" id="start">새로 시작</button></div></dialog>
 <script>
 {
-const $=i=>document.getElementById(i),NAME=['토끼','곰'],IMG=['img/rabbit.webp','img/bear.webp'],KEY='addition-land-v2',R=.3,TURNS={4:8,5:12,6:16};
+const $=i=>document.getElementById(i),NAME=['토끼','곰'],IMG=['img/rabbit.webp','img/bear.webp'],FIVE=['img/rabbit-five.webp','img/bear-five.webp'],WIN=['img/rabbit-win.webp','img/bear-win.webp'],FLAG=['img/flag-rabbit.webp','img/flag-bear.webp'],KEY='addition-land-v2',R=.3,TURNS={4:8,5:12,6:16};
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 // 문제 [가, 나, 부호]. 덧셈은 자리별 합이 9 이하, 뺄셈은 자리별로 뺄 수 있는 것만 만든다
 const make=(t,op)=>{
@@ -128,9 +147,9 @@ const val=([a,b,s])=>a+s*b,sign=p=>p[2]>0?'+':'−';
 let S,aim=null,down=null,kb={a:0,d:1.5};
 const problem=()=>{let p;for(let k=0;k<80;k++){p=make(S.types[rnd(0,S.types.length-1)],S.ops[rnd(0,S.ops.length-1)]);if(!S.cells.some(c=>c.p&&c.p+''===p+''))break}return p};
 // 차례가 바뀌면 땅 한가운데에 캐릭터와 함께 크게 알린다 (누르기를 막지 않는다)
-const announce=(small,big)=>{
+const announce=(small,big,wait=0)=>{
   const t=$('turn');t.querySelector('img').src=IMG[S.turn];t.querySelector('small').textContent=small;t.querySelector('b').textContent=big;
-  t.classList.remove('show');void t.offsetWidth;t.classList.add('show');
+  t.classList.remove('show');void t.offsetWidth;t.style.animationDelay=wait+'s';t.classList.add('show');
 };
 const count=w=>S.cells.filter(c=>c.o===w).length;
 const at=b=>Math.floor(b.y)*S.n+Math.floor(b.x);
@@ -147,7 +166,7 @@ const SIZE=5,again=()=>fresh(SIZE,[0,1,2],[1,-1],S?1-S.first:0);
 const pass=lead=>{
   S.sel=-1;S.input='';S.left[S.turn]--;
   if(S.cells.every(c=>c.o>=0)||!(S.left[0]+S.left[1])){S.phase='end';S.msg='게임 끝!';play('end');return}
-  S.phase='aim';S.turn=1-S.turn;S.msg=`${NAME[S.turn]} 차례! 알을 튕겨요`;announce(lead.trim(),`${NAME[S.turn]} 차례`);
+  S.phase='aim';S.turn=1-S.turn;S.msg=`${NAME[S.turn]} 차례! 알을 튕겨요`;announce(lead.trim(),`${NAME[S.turn]} 차례`,lead.startsWith('정답')?.85:0);
 };
 const submit=()=>{
   if(S.phase!=='solve'||!S.input)return;
@@ -155,10 +174,10 @@ const submit=()=>{
   if(+S.input===val(p)){
     c.o=S.turn;S.last=S.sel;
     // 보너스 칸: 남은 차례를 쓰지 않고 같은 사람이 한 번 더
-    if(c.star&&S.cells.some(x=>x.o<0)){S.phase='aim';S.sel=-1;S.input='';S.msg=`보너스! ${NAME[S.turn]} 한 번 더 튕겨요`;play('bonus');announce('보너스!',`${NAME[S.turn]} 한 번 더`)}
+    if(c.star&&S.cells.some(x=>x.o<0)){S.phase='aim';S.sel=-1;S.input='';S.msg=`보너스! ${NAME[S.turn]} 한 번 더 튕겨요`;play('bonus');announce('보너스!',`${NAME[S.turn]} 한 번 더`,.85)}
     else{play('good');pass('정답! ')}
   }
-  else{play('wrong');S.phase='wrong';S.wrong=p;S.miss.push(p);S.msg='아쉬워요! 같이 살펴봐요';c.p=problem();S.sel=-1;S.input='';S.last=-1}
+  else{play('wrong');S.phase='wrong';S.wrong=p;S.miss.push(p);S.msg='아쉬워요! 같이 살펴봐요';S.input='';S.last=-1}
   draw();
 };
 const key=k=>{
@@ -250,15 +269,25 @@ const model=p=>{
   const pic=(t,m,n)=>s>0?bits(t,m)+bits(t,n):bits(t,m,n);
   return `<div class="lt"><div style="font-size:40px;font-weight:800;line-height:1.2">${a} ${g} ${b} = ${val(p)}</div><button class="big" id="next">다음 차례로</button></div><div class="model"><div><p>10개씩 묶음</p><div class="bits">${pic('u',A,B)}</div><p>${A} ${g} ${B} = ${A+s*B}</p></div><div><p>낱개</p><div class="bits">${pic('s',x,y)}</div><p>${x} ${g} ${y} = ${x+s*y}</p></div></div>`;
 };
+// 승리 세리머니: 이긴 캐릭터가 폴짝 뛰며 색종이가 터지고, 비기면 둘이 하이파이브한다. 누르면 닫혀서 땅을 볼 수 있다
+const party=()=>{
+  const a=count(0),b=count(1),who=a===b?[0,1]:[a>b?0:1],col=['#ff6f8f','#ffd23f','#4db8f5','#7ed067'];
+  const bit=(cls,css,i)=>`<i class="${cls}" style="background:${col[i%4]};${css}"></i>`;
+  $('win').innerHTML=Array.from({length:44},(_,i)=>{const t=i*2.4,d=110+i*37%190;return bit('pop',`--x:${Math.round(Math.cos(t)*d)}px;--y:${Math.round(Math.sin(t)*d-50)}px`,i)}).join('')
+    +Array.from({length:20},(_,i)=>bit('rain',`left:${i*5+1}%;animation-delay:${1.8+i*7%20/8}s;animation-duration:${2.6+i%5*.4}s`,i)).join('')
+    +(who[1]?`<div class="who two"><img src="${FIVE[0]}" alt=""><img src="${FIVE[1]}" alt=""><span class="clap">짝!</span></div><b style="color:#26803a">비겼어요!</b>`
+      :`<div class="who one"><img src="${WIN[who[0]]}" alt=""></div><b>${NAME[who[0]]} 승리!</b>`)+'<small>누르면 땅을 볼 수 있어요</small>';
+  $('win').hidden=false;
+};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const draw=()=>{
   const lead=S.phase==='end'&&count(0)!==count(1)?+(count(1)>count(0)):S.turn;
   document.body.className=`p${lead} n${S.n}`;
-  [0,1].forEach(w=>{const e=$('p'+w);e.className=S.turn===w&&S.phase!=='end'?'on':'';e.querySelector('b').textContent=count(w)+'칸';e.querySelector('small').textContent=`남은 차례 ${S.left[w]}`;$('b'+w).className='ball'+(S.turn===w&&S.phase==='aim'?' ready':'')});
+  [0,1].forEach(w=>{const e=$('p'+w);e.className=S.turn===w&&S.phase!=='end'?'on':'';e.querySelector('b').textContent=count(w)+'칸';e.querySelector('small').textContent=`남은 차례 ${S.left[w]}`;$('b'+w).className='ball'+(S.turn!==w?'':S.phase==='aim'?' ready':S.phase==='wrong'?' bad':'')});
   $('cells').style.gridTemplateColumns=`repeat(${S.n},minmax(0,1fr))`;
   $('cells').innerHTML=S.cells.map((c,i)=>c.o>=0
-    ?`<div class="o${c.o}${i===S.last?' new':''}"><svg role="img" aria-label="${NAME[c.o]} 땅"><use href="#flag"/></svg></div>`
-    :`<div class="${c.star?'bonus ':''}${i===S.sel?'sel':''}">${c.p[0]}${sign(c.p)}${c.p[1]}${c.star?'<svg class="star" role="img" aria-label="보너스 칸"><use href="#star"/></svg>':''}</div>`).join('');
+    ?`<div class="o${c.o}${i===S.last?' new':''}"><img class="flag" src="${FLAG[c.o]}" alt="${NAME[c.o]} 땅" draggable="false"></div>`
+    :`<div class="${c.star?'bonus ':''}${i!==S.sel?'':S.phase==='wrong'?'bad':'sel'}">${c.p[0]}${sign(c.p)}${c.p[1]}${c.star?'<svg class="star" role="img" aria-label="보너스 칸"><use href="#star"/></svg>':''}</div>`).join('');
   if(S.phase!=='aim')$('turn').classList.remove('show');
   place();arrow();
   $('msg').textContent=S.msg;
@@ -271,20 +300,22 @@ const draw=()=>{
     $('pad').querySelectorAll('button').forEach(b=>b.disabled=!c||(b.dataset.k==='ok'&&!S.input));
   }else if(S.phase==='wrong')$('info').innerHTML=model(S.wrong);
   else{
-    const a=count(0),b=count(1),w=a>b?0:1,seen=[...new Map(S.miss.map(m=>[m+'',m])).values()];
-    $('info').innerHTML='<div class="lt">'+(a===b?'<div style="font-size:34px">비겼어요!</div>':`<img class="hero" src="${IMG[w]}" alt=""><div style="font-size:34px;line-height:1.2">${NAME[w]} 승리!</div>`)
+    const a=count(0),b=count(1),seen=[...new Map(S.miss.map(m=>[m+'',m])).values()];
+    $('info').innerHTML='<div class="lt">'+`<div class="result">토끼 ${a}칸 : ${b}칸 곰</div>`
     +'<button class="big" id="again">한 판 더</button></div><div class="rt">'+(seen.length?`<div>다시 볼 문제</div><div class="miss">${seen.map(p=>`<span>${p[0]}${sign(p)}${p[1]}=${val(p)}</span>`).join('')}</div>`:'<div>틀린 문제가 없어요!</div>')+'</div>';
   }
+  if(S.phase!=='end')$('win').hidden=true;else if(S.party!==false)party();
   save();
 };
+$('win').onclick=()=>{S.party=false;$('win').hidden=true;save()};
 $('pad').innerHTML=[1,2,3,4,5,6,7,8,9,'del',0,'ok'].map(k=>`<button data-k="${k}" class="${k==='ok'?'go':k==='del'?'del':''}">${k==='ok'?'확인':k==='del'?'지우기':k}</button>`).join('');
 $('pad').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k)key(k)};
 $('info').onclick=e=>{
-  if(e.target.id==='next'){pass('');draw()}
+  if(e.target.id==='next'){const c=S.cells[S.sel];if(c)c.p=problem();pass('');draw()}
   if(e.target.id==='again')again();
 };
 addEventListener('keydown',e=>{
-  if($('dlg').open)return;
+  if($('dlg').open||!$('start-screen').hidden)return;
   if(/^\d$/.test(e.key))key(e.key);
   else if(e.key==='Backspace')key('del');
   else if(e.key==='Enter'&&S.phase==='solve'&&S.input){e.preventDefault();key('ok')}
@@ -294,12 +325,18 @@ const sound=()=>{$('snd').textContent=mute?'소리 꺼짐':'소리 켜짐';$('sn
 $('snd').onclick=()=>{mute=!mute;try{localStorage.setItem('addition-land-mute',mute?'1':'0')}catch{}sound();SND.tap()};
 $('cancel').onclick=()=>$('dlg').close();
 $('start').onclick=()=>{$('dlg').close();again()};
+const enter=()=>{$('start-screen').hidden=true;document.querySelector('main').inert=false;play('bonus')};
+$('go').onclick=()=>{enter();if(S.phase==='aim')announce('시작!',`${NAME[S.turn]} 차례`)};
+$('renew').onclick=()=>{enter();again()};
 const boot=d=>{
   let s=d?.balls?d:null;
   try{s??=JSON.parse(localStorage.getItem(KEY));}catch{}
-  if(s?.balls&&s.cells?.length===s.n**2){S=s;S.last=-1;S.types=[0,1,2];S.ops=[1,-1];if(S.phase==='roll'){S.phase='aim';S.msg=`${NAME[S.turn]} 차례예요`}draw()}
+  const keep=s?.balls&&s.cells?.length===s.n**2&&s.phase!=='end'&&(s.phase!=='aim'||s.left[0]+s.left[1]<2*TURNS[s.n]||s.cells.filter(c=>c.o>=0).length>2);
+  if(keep){S=s;S.last=-1;S.types=[0,1,2];S.ops=[1,-1];if(S.phase==='roll'){S.phase='aim';S.msg=`${NAME[S.turn]} 차례! 알을 튕겨요`}draw()}
   else again();
+  $('go').textContent=keep?'이어하기':'시작하기';$('renew').hidden=!keep;
 };
+[...WIN,...FIVE,...FLAG].forEach(u=>{new Image().src=u});
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>S);
 hot?.ready?hot.ready(boot):boot(hot?.data);
