@@ -6,6 +6,7 @@
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap&text=%EB%8D%A7%EC%85%88%EB%BA%84%EB%95%85%EB%94%B0%EB%A8%B9%EA%B8%B0%2B%E2%88%92">
 <style>
 :root{color-scheme:light;--ink:#2c1c14;--r:#dd3b5f;--b:#1878be;--me:var(--r)}
 body.p1{--me:var(--b)}
@@ -81,12 +82,16 @@ h1{font-size:clamp(26px,5vw,38px);line-height:1.05;font-weight:800;margin:0;-web
 @media(max-width:679px){#win .who{--h:min(34vh,58vw)}#win .two{--h:40vw}}
 /* 시작 화면 */
 #start-screen{position:fixed;inset:0;z-index:5;background:#cdf08f url(img/start.webp) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
-#start-screen h2{margin:0;font-size:clamp(40px,6.4vw,82px);line-height:1.12;font-weight:800;letter-spacing:-.04em;-webkit-text-stroke:14px #fff;paint-order:stroke fill;filter:drop-shadow(0 6px 0 #0002)}
-#start-screen p{margin:0;background:#ffffffe6;border-radius:18px;padding:10px 20px;font-size:clamp(17px,1.9vw,22px)}
+#start-screen h2{margin:0;font:400 clamp(58px,9.2vw,124px)/1.04 Jua,"Pretendard Variable",sans-serif;isolation:isolate;filter:drop-shadow(0 7px 0 #2f7a3a66)}
+#start-screen h2 span{display:block;white-space:nowrap}#start-screen h2 span+span{font-size:1.18em}
+#start-screen h2 i{position:relative;display:inline-block;font-style:normal;color:var(--c);rotate:-5deg;animation:bob 1.6s calc(var(--d)*.13s) infinite alternate ease-in-out}#start-screen h2 i:nth-child(even){rotate:5deg}
+#start-screen h2 i::before{content:attr(data-c);position:absolute;left:0;top:0;z-index:-1;color:#fff;-webkit-text-stroke:.2em #fff;stroke-linejoin:round}#start-screen h2 .op{font-size:.72em;margin:0 .06em}
+@keyframes bob{to{transform:translateY(-.07em)}}
+#start-screen p{margin:0;background:#fffffff0;border-radius:26px;padding:14px 30px;font-size:clamp(23px,3vw,38px);line-height:1.35;font-weight:700}#start-screen p b{font-weight:800;color:var(--r)}
 #start-screen .big{width:auto;min-width:240px;min-height:76px;border-radius:99px;font-size:32px;background:var(--r);box-shadow:0 7px 0 #a8233f,0 0 0 5px #fff;order:0}#start-screen .big:active{transform:translateY(4px)}
 #start-screen .plain{box-shadow:0 3px 0 #0002;font-size:20px;min-height:52px;padding:6px 24px}
 .pair{display:none}
-@media(max-aspect-ratio:13/10){#start-screen{background-image:url(img/bg.webp)}.pair{display:flex;justify-content:center;gap:5vw}.pair img{height:min(34vh,46vw);max-width:44vw;object-fit:contain}#start-screen h2{font-size:clamp(44px,11vw,92px)}}
+@media(max-aspect-ratio:13/10){#start-screen{background-image:url(img/bg.webp)}.pair{display:flex;justify-content:center;gap:5vw}.pair img{height:min(34vh,46vw);max-width:44vw;object-fit:contain}#start-screen h2{font-size:clamp(56px,14.5vw,132px)}#start-screen p{font-size:clamp(22px,4.4vw,38px)}}
 .lt,.rt{display:grid;gap:12px;align-content:center}
 .tools{display:flex;gap:8px}#cells div{position:relative}.star{position:absolute;width:34%!important;height:34%!important;right:3%;top:3%}#cells .bonus{background:#ffe07a}#cells .bonus.sel{background:#ffd93b}
 dialog{border:0;border-radius:24px;padding:22px;width:min(92vw,420px);color:var(--ink);background:#fff}
@@ -103,7 +108,7 @@ dialog h2{font-weight:800;margin:0 0 8px;font-size:28px}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="star" viewBox="0 0 100 100"><path d="M50 9l12 26 28 4-20 20 5 29-25-14-25 14 5-29-20-20 28-4z" fill="#ffb400" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/></symbol>
 </svg>
-<section id="start-screen"><h2>덧셈 뺄셈<br>땅따먹기</h2><div class="pair"><img src="img/rabbit.webp" alt=""><img src="img/bear.webp" alt=""></div><p>알을 튕기고 문제를 맞혀서<br>깃발을 꽂아요!</p><button class="big" id="go">시작하기</button><button class="plain" id="renew" hidden>새로 시작</button></section>
+<section id="start-screen"><h2 aria-label="덧셈 뺄셈 땅따먹기"><span><i data-c="덧" style="--c:#ff5c7f;--d:0">덧</i><i data-c="셈" style="--c:#ff8a3c;--d:1">셈</i><i data-c="+" style="--c:#ffc21a;--d:2" class=op>+</i><i data-c="뺄" style="--c:#4aa8f0;--d:3">뺄</i><i data-c="셈" style="--c:#7a6cf0;--d:4">셈</i><i data-c="−" style="--c:#35b56a;--d:5" class=op>−</i></span><span><i data-c="땅" style="--c:#35b56a;--d:0">땅</i><i data-c="따" style="--c:#ff5c7f;--d:1">따</i><i data-c="먹" style="--c:#3aa0ee;--d:2">먹</i><i data-c="기" style="--c:#ff8a3c;--d:3">기</i></span></h2><div class="pair"><img src="img/rabbit.webp" alt=""><img src="img/bear.webp" alt=""></div><p>알을 튕기고 문제를 맞혀서<br><b>깃발을 꽂아요!</b></p><button class="big" id="go">시작하기</button><button class="plain" id="renew" hidden>새로 시작</button></section>
 <main inert>
 <header><h1>덧셈 뺄셈 땅따먹기</h1><div class="tools"><button class="plain" id="snd" aria-pressed="true">소리 켜짐</button><button class="plain" id="set">새 게임</button></div></header>
 <div class="play">
